@@ -36,12 +36,17 @@ class TemperatureChannel(LegacyChannel):
                 temp = float(device_value)
             except Exception:
                 temp = 0.0
+            if device_value_raw.strip().startswith('-'):
+                temp = -temp
+
+            # The dashboard shows the unit chosen in Unraid's Display Settings
+            unit = '°F' if device_value_raw.strip().upper().endswith('F') else '°C'
             updates.append(
                 EntityUpdate(
                     sensor_type='sensor',
                     payload={
                         'name': f'{device_name} Temperature',
-                        'unit_of_measurement': '°C',
+                        'unit_of_measurement': unit,
                         'icon': 'mdi:thermometer',
                         'state_class': 'measurement',
                         'device_class': 'temperature',
